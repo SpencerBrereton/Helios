@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Cloud, CloudRain, AlertTriangle } from 'lucide-react';
 import { Badge } from './ui/badge';
-import type { FlightPlan } from '../App';
+import type { FlightPlan } from '../db/database';
 
 interface WeatherCardProps {
   title: string;

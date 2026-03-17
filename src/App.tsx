@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, type FlightPlan } from './db/database';
 import { Navigation } from './components/navigation';
 import { FlightInputSidebar } from './components/flight-input-sidebar';
 import { WeatherCard } from './components/weather-card';
@@ -8,21 +10,31 @@ import { WindsChart } from './components/winds-chart';
 import { TurbulenceChart } from './components/turbulence-chart';
 import { RouteMap } from './components/route-map';
 
-export interface FlightPlan {
-  origin: string;
-  destination: string;
-  route: string;
-  aircraft: string;
-  departureTime: string;
-  arrivalTime: string;
-}
-
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
-  const [flightPlan, setFlightPlan] = useState<FlightPlan | null>(null);
+  const [activeFlightPlan, setActiveFlightPlan] = useState<FlightPlan | null>(null);
+
+  // Load latest flight plan on mount
+  const flightPlans = useLiveQuery(() => db.flightPlans.orderBy('createdAt').reverse().toArray());
+
+  useEffect(() => {
+    if (flightPlans && flightPlans.length > 0 && !activeFlightPlan) {
+      setActiveFlightPlan(flightPlans[0]);
+    }
+  }, [flightPlans, activeFlightPlan]);
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+
+  const handleFlightPlanSubmit = async (plan: Omit<FlightPlan, 'id' | 'createdAt'>) => {
+    const newPlan: FlightPlan = {
+      ...plan,
+      createdAt: Date.now(),
+    };
+    
+    const id = await db.flightPlans.add(newPlan);
+    setActiveFlightPlan({ ...newPlan, id });
   };
 
   return (
@@ -31,10 +43,13 @@ export default function App() {
         <Navigation theme={theme} onToggleTheme={toggleTheme} />
         
         <div className="flex h-[calc(100vh-64px)]">
-          <FlightInputSidebar onSubmit={setFlightPlan} theme={theme} />
+          <FlightInputSidebar 
+            onSubmit={handleFlightPlanSubmit} 
+            theme={theme} 
+          />
           
           <main className="flex-1 overflow-y-auto p-6">
-            {!flightPlan ? (
+            {!activeFlightPlan ? (
               <div className="flex items-center justify-center h-full">
                 <div className="text-center space-y-4">
                   <div className="w-16 h-16 mx-auto rounded-full bg-accent/10 flex items-center justify-center">
@@ -42,9 +57,12 @@ export default function App() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <h2 className="text-muted-foreground">
+                  <h2 className="text-muted-foreground font-medium">
                     Enter flight parameters to begin mission planning
                   </h2>
+                  <p className="text-sm text-muted-foreground/60">
+                    Your mission data will be saved locally in your browser.
+                  </p>
                 </div>
               </div>
             ) : (
@@ -52,9 +70,9 @@ export default function App() {
                 {/* Route Overview */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2">
-                    <RouteMap flightPlan={flightPlan} theme={theme} />
+                    <RouteMap flightPlan={activeFlightPlan} theme={theme} />
                   </div>
-                  <FuelCard flightPlan={flightPlan} theme={theme} />
+                  <FuelCard flightPlan={activeFlightPlan} theme={theme} />
                 </div>
 
                 {/* Weather Data */}
@@ -62,25 +80,25 @@ export default function App() {
                   <WeatherCard 
                     title="METAR Reports" 
                     type="metar"
-                    flightPlan={flightPlan}
+                    flightPlan={activeFlightPlan}
                     theme={theme}
                   />
                   <WeatherCard 
                     title="TAF Forecasts" 
                     type="taf"
-                    flightPlan={flightPlan}
+                    flightPlan={activeFlightPlan}
                     theme={theme}
                   />
                 </div>
 
                 {/* Charts */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <WindsChart flightPlan={flightPlan} theme={theme} />
-                  <TurbulenceChart flightPlan={flightPlan} theme={theme} />
+                  <WindsChart flightPlan={activeFlightPlan} theme={theme} />
+                  <TurbulenceChart flightPlan={activeFlightPlan} theme={theme} />
                 </div>
 
                 {/* NOTAMs */}
-                <NotamCard flightPlan={flightPlan} theme={theme} />
+                <NotamCard flightPlan={activeFlightPlan} theme={theme} />
               </div>
             )}
           </main>
@@ -89,3 +107,4 @@ export default function App() {
     </div>
   );
 }
+

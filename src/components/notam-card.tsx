@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { AlertTriangle, Info, Construction, X } from 'lucide-react';
 import { Badge } from './ui/badge';
-import type { FlightPlan } from '../App';
+import type { FlightPlan } from '../db/database';
 
 interface NotamCardProps {
   flightPlan: FlightPlan;

@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Wind } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import type { FlightPlan } from '../App';
+import type { FlightPlan } from '../db/database';
 
 interface WindsChartProps {
   flightPlan: FlightPlan;

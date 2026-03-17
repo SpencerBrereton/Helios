@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Waves } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import type { FlightPlan } from '../App';
+import type { FlightPlan } from '../db/database';
 
 interface TurbulenceChartProps {
   flightPlan: FlightPlan;

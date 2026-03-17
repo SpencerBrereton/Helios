@@ -66,7 +66,6 @@ export function Navigation({ theme, onToggleTheme }: NavigationProps) {
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem>Profile</DropdownMenuItem>
               <DropdownMenuItem>Flight History</DropdownMenuItem>
-              <DropdownMenuItem>Sign Out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
